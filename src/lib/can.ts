@@ -13,11 +13,12 @@ const BACK = 0.8;
 
 const family = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "sans-serif";
 
-function paintLabel(role: Role) {
+function paintLabel(role: Role, detail: number) {
   const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = W * detail;
+  canvas.height = H * detail;
   const c = canvas.getContext("2d")!;
+  c.scale(detail, detail);
   const sans = family("--font-sans-face");
   const serif = family("--font-serif-face");
 
@@ -98,8 +99,10 @@ function paintLabel(role: Role) {
   return canvas;
 }
 
-// Condensation, as height: droplets that catch the light because the can is cold.
+// Condensation, as height: droplets that catch the light because the can is cold. Painted once, for every can.
+let drops: HTMLCanvasElement | null = null;
 function paintDrops() {
+  if (drops) return drops;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1024;
   const c = canvas.getContext("2d")!;
@@ -120,31 +123,39 @@ function paintDrops() {
     c.ellipse(x, y, r, r * 1.15, 0, 0, Math.PI * 2);
     c.fill();
   }
-  return canvas;
+  return (drops = canvas);
 }
 
 export async function loadCanFonts() {
   await Promise.all([
     document.fonts.load(`600 206px ${family("--font-serif-face")}`),
     document.fonts.load(`600 34px ${family("--font-sans-face")}`),
+    // The rupee sign lives in a separate file, which nothing else has asked for yet.
+    document.fonts.load(`600 34px ${family("--font-sans-face")}`, "₹"),
     document.fonts.load(`italic 600 118px ${family("--font-serif-face")}`),
   ]);
 }
 
-export function createCan(role: Role) {
+/** The droplets as a texture. Cans in the same scene should share one. */
+export function createDrops() {
+  const wet = new CanvasTexture(paintDrops());
+  wet.wrapS = wet.wrapT = RepeatWrapping;
+  wet.repeat.set(2, 1.3);
+  return wet;
+}
+
+/** `detail` scales the label: 1 for a can that fills the screen, less for a small one. */
+export function createCan(role: Role, wet: Texture, detail = 1) {
   const trash: (BufferGeometry | Material | Texture)[] = [];
   const keep = <T extends BufferGeometry | Material | Texture>(item: T) => (trash.push(item), item);
   const can = new Group();
 
-  const map = keep(new CanvasTexture(paintLabel(role)));
+  const map = keep(new CanvasTexture(paintLabel(role, detail)));
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 8;
-  const drops = keep(new CanvasTexture(paintDrops()));
-  drops.wrapS = drops.wrapT = RepeatWrapping;
-  drops.repeat.set(2, 1.3);
 
   const paint = keep(new MeshPhysicalMaterial({
-    map, metalness: 0.35, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12, bumpMap: drops, bumpScale: 1.4, envMapIntensity: 1.1,
+    map, metalness: 0.35, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12, bumpMap: wet, bumpScale: 1.4, envMapIntensity: 1.1,
   }));
   const metal = keep(new MeshStandardMaterial({ color: "#e3e8ee", metalness: 1, roughness: 0.24, envMapIntensity: 1.35 }));
 

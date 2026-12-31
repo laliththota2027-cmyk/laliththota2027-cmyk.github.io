@@ -23,17 +23,19 @@ function Line({ block }: { block: Block }) {
   );
 }
 
-/** Lalith's résumé in its own layout: one A4 page, printed from here to make the PDF. */
-export function ResumeSheet({ resume }: { resume: Resume }) {
+/** Lalith's résumé in its own layout: one A4 page, printed from here to make the PDF. As a preview it's a picture, so it has no headings. */
+export function ResumeSheet({ resume, preview = false }: { resume: Resume; preview?: boolean }) {
+  const Name = preview ? "p" : "h1";
+  const Label = preview ? "p" : "h2";
   return (
     <article className="cv">
       <header className="cv-head">
-        <h1>LALITH THOTA</h1>
+        <Name className="cv-name">LALITH THOTA</Name>
         <p><a href="mailto:lalith.thota2027@mastersunion.org">lalith.thota2027@mastersunion.org</a> | +91 7981143953 | <a href="https://www.linkedin.com/in/lalith-thota-a8b609216/">LinkedIn</a></p>
       </header>
       {resume.sections.map((section) => (
         <section key={section.label[0]} className="cv-section">
-          <h2>{section.label.map((word) => <span key={word}>{word}</span>)}</h2>
+          <Label className="cv-label">{section.label.map((word) => <span key={word}>{word}</span>)}</Label>
           <div>{section.blocks.map((block, i) => <Line key={i} block={block} />)}</div>
         </section>
       ))}

@@ -81,7 +81,7 @@ export const answers: Answer[] = [
     id: "roles",
     q: "What kind of role are you looking for?",
     a: "Three kinds: Founder’s Office or Chief of Staff, People & Culture, and General Management. What I want from any of them is the same: a real problem, room to own it, and a team that cares whether it gets fixed.",
-    link: { href: "#story", text: "Open a role profile" },
+    link: { href: "#roles", text: "Open a role profile" },
     next: ["founder", "people", "join"],
     keys: ["looking for", "kind of role", "what role", "which role", "type of role", "ideal role", "dream job", "general management", "next step", "interested in", "career goal", "goals", "five years", "5 years", "future", "aspiration", "long term"],
   },

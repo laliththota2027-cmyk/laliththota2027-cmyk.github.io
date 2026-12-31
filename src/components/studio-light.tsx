@@ -9,17 +9,25 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 export function StudioLight() {
   const get = useThree((state) => state.get);
   useEffect(() => {
-    const { gl, scene, invalidate } = get();
-    const generator = new PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const target = generator.fromScene(room, 0.03);
-    scene.environment = target.texture;
-    generator.dispose();
-    room.dispose();
-    invalidate();
+    let clean = () => {};
+    // On its own turn, so it never lands in the same frame as the first picture.
+    const timer = setTimeout(() => {
+      const { gl, scene, invalidate } = get();
+      const generator = new PMREMGenerator(gl);
+      const room = new RoomEnvironment();
+      const target = generator.fromScene(room, 0.03);
+      scene.environment = target.texture;
+      generator.dispose();
+      room.dispose();
+      invalidate();
+      clean = () => {
+        scene.environment = null;
+        target.dispose();
+      };
+    }, 30);
     return () => {
-      scene.environment = null;
-      target.dispose();
+      clearTimeout(timer);
+      clean();
     };
   }, [get]);
   return (

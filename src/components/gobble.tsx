@@ -3,6 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Monster, type Mood } from "./monster";
+import { OutsideLink } from "./outside-link";
 
 const treats = [["coffee", "coffees", 5], ["burrito", "burritos", 12], ["pizza", "pizzas", 15]] as const;
 const moods: [number, Mood, string][] = [
@@ -66,9 +67,9 @@ export function Gobble() {
               </div>
             ))}
           </dl>
-          <a href="https://getgobble.live" className={`${button} mt-9 inline-flex items-center gap-2 bg-[#231942] text-white`}>
+          <OutsideLink href="https://getgobble.live" className={`${button} mt-9 inline-flex items-center gap-2 bg-[#231942] text-white`}>
             See Gobble live <ArrowUpRight className="size-5" aria-hidden />
-          </a>
+          </OutsideLink>
         </div>
 
         <div className="gobble-card relative">

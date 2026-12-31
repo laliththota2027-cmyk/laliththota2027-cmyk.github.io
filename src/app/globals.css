@@ -36,6 +36,95 @@ h1 {
   outline-offset: 3px;
 }
 
+/* Places the page moves you to, rather than things you can use. */
+:is(main, section, #beyond):focus {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 70;
+  padding: 0.7rem 1.2rem;
+  border-radius: 99rem;
+  background: #fff;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.skip-link:not(:focus) {
+  translate: 0 -200%;
+}
+
+/* Every pill gives a little under the pointer and when pressed. */
+:is(a, button).rounded-full {
+  transition: scale 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s, border-color 0.18s, color 0.18s;
+}
+@media (hover: hover) {
+  :is(a, button).rounded-full:hover {
+    scale: 1.025;
+  }
+}
+:is(a, button).rounded-full:active {
+  scale: 0.97;
+}
+
+/* The bar across the top, and the menu it opens on small screens. */
+.site-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem var(--spacing-gutter);
+  color: #fff;
+  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.site-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-ink);
+  transition: opacity 0.2s;
+}
+.site-nav[data-state="top"]::before {
+  opacity: 0;
+}
+.site-nav:not([data-state="top"]) {
+  padding-block: 0.5rem;
+}
+.site-nav[data-state="hidden"]:not(:has(:focus-visible)) {
+  translate: 0 -101%;
+}
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem var(--spacing-gutter) 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(#1d35e0, #0a1257);
+  color: #fff;
+}
+.menu[open] {
+  display: flex;
+  flex-direction: column;
+  animation: menu-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-1rem); }
+}
+/* Tied to the menu being open, so the page can never be left locked. */
+html:has(.menu[open]) {
+  overflow: hidden;
+}
+
 .link {
   text-decoration: underline;
   text-underline-offset: 0.25em;
@@ -184,6 +273,41 @@ h1 {
   }
 }
 
+.can-slot-big {
+  height: 82%;
+}
+.can-slot-big .can-flat {
+  border-radius: 2rem;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.35);
+  font-size: clamp(2.2rem, 7svh, 4rem);
+}
+@media (width >= 56.25rem) and (max-height: 32rem) {
+  .cans > p {
+    display: none;
+  }
+}
+
+/* A phone on its side: too short for sizes based on height alone. */
+@media (max-height: 30rem) and (width < 56.25rem) {
+  .hero {
+    padding-top: 23.5rem;
+  }
+  .name {
+    font-size: 5rem;
+  }
+  .portrait {
+    top: 8.8rem;
+    height: 14rem;
+    margin-left: -5.3rem;
+  }
+  .can-slot {
+    height: 9rem;
+  }
+  .can-flat {
+    font-size: 0.875rem;
+  }
+}
+
 /* Small laptops: narrower captions keep the third can clear of the portrait. */
 @media (min-width: 56.25rem) and (max-width: 77rem) {
   .can-name {
@@ -206,6 +330,36 @@ h1 {
 /* Cola: the row of work. */
 .cola {
   background: radial-gradient(ellipse 80% 70% at 75% 0%, #55200f, transparent), #1c0b07;
+}
+/* On wide screens, scrolling down moves the row sideways. Anywhere else it's an ordinary swipe. */
+.work-pin {
+  padding-block: 5rem;
+}
+.work-row {
+  overflow-x: auto;
+  padding-bottom: 1rem;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--spacing-gutter);
+}
+@media (min-width: 56.25rem) and (min-height: 36rem) and (prefers-reduced-motion: no-preference) {
+  .work-scroll {
+    height: calc(100svh + max(0px, var(--row) + 2 * var(--spacing-gutter) - 100vw));
+  }
+  .work-pin {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100svh;
+    padding-block: 0;
+    overflow: hidden;
+  }
+  .work-row {
+    width: max-content;
+    padding-bottom: 0;
+    overflow: visible;
+  }
 }
 .work-card {
   transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
@@ -342,12 +496,22 @@ li:hover > .cap {
 
 /* The label on the back of the can. */
 .inside li {
-  transition: background-color 0.2s, color 0.2s, padding 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.2s, color 0.2s;
+}
+.inside li > * {
+  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .inside li:hover {
   background: var(--tone);
   color: #fff;
-  padding-inline: 1.25rem;
+}
+.inside li:hover > * {
+  translate: 0.9rem 0;
+}
+@media (width >= 40rem) {
+  .inside li:hover > p:nth-child(2) {
+    translate: -0.9rem 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -356,6 +520,20 @@ li:hover > .cap {
   }
   .layer {
     translate: none;
+  }
+  .site-nav,
+  :is(a, button).rounded-full {
+    transition: none;
+  }
+  .menu[open] {
+    animation: none;
+  }
+  /* Set here as well as in the component, so the page is the right height before any script runs. */
+  .ride {
+    height: auto !important;
+  }
+  .ride-stage {
+    position: relative !important;
   }
   .monster,
   .monster-mouth,
@@ -463,8 +641,8 @@ li:hover > .cap {
 .cv :is(p, h1, h2) {
   text-wrap: wrap;
 }
-.cv h1,
-.cv h2,
+.cv-name,
+.cv-label,
 .cv b {
   font-weight: 700;
 }
@@ -480,7 +658,7 @@ li:hover > .cap {
   grid-template-columns: 89px 1fr;
   margin-top: 13px;
 }
-.cv h2 span {
+.cv-label span {
   display: table;
   background: #ff0;
 }
@@ -512,10 +690,10 @@ li:hover > .cap {
     gap: 0.35rem;
     margin-top: 1.4rem;
   }
-  .cv-page .cv h2 span {
+  .cv-page .cv-label span {
     display: inline;
   }
-  .cv-page .cv h2 span + span {
+  .cv-page .cv-label span + span {
     padding-left: 0.3em;
   }
   .cv-page .cv-row {
@@ -663,20 +841,31 @@ li:hover > .cap {
   translate: 34% 15%;
   rotate: 5deg;
   scale: 0.92;
-  filter: brightness(0.62);
-  transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1), rotate 0.6s cubic-bezier(0.22, 1, 0.36, 1), scale 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s;
+  transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1), rotate 0.6s cubic-bezier(0.22, 1, 0.36, 1), scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.desk-print::after {
+  content: "";
+  position: absolute;
+  inset: -0.7rem;
+  background: #000;
+  opacity: 0.38;
+  transition: opacity 0.4s;
+}
+.desk-print[data-front="true"]::after {
+  opacity: 0;
 }
 .desk-print[data-front="true"] {
   z-index: 1;
   translate: 0 0;
   rotate: -2deg;
   scale: 1;
-  filter: none;
   cursor: default;
 }
 .desk-print:not([data-front="true"]):hover {
   translate: 37% 13%;
-  filter: brightness(0.85);
+}
+.desk-print:not([data-front="true"]):hover::after {
+  opacity: 0.15;
 }
 
 /* Ask me anything: Lalith, and what he says back. */

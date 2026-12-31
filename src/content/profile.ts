@@ -28,6 +28,9 @@ export interface Role {
   resume: "leadership" | "people";
 }
 
+/** Where the site lives. Change this one line if it ever moves to its own domain. */
+export const site = "https://laliththota2027-cmyk.github.io";
+
 export const person = {
   name: "Lalith Thota",
   headline: "I turn strategy into systems people actually use.",

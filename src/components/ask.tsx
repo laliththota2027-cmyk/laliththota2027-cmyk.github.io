@@ -2,7 +2,8 @@
 
 import { ArrowRight, ArrowUp } from "lucide-react";
 import Image from "next/image";
-import { useState, type CSSProperties, type FormEvent } from "react";
+import Link from "next/link";
+import { useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { answerById, answers, findAnswer, type Answer } from "@/content/ask";
 import { person } from "@/content/profile";
 
@@ -13,10 +14,18 @@ export function Ask() {
   const [now, setNow] = useState<{ question: string; answer?: Answer; turn: number }>({ question: answers[0].q, answer: answers[0], turn: 0 });
   const [asked, setAsked] = useState<string[]>([answers[0].id]);
   const [text, setText] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
 
   const say = (question: string, answer?: Answer) => {
     setNow({ question, answer, turn: now.turn + 1 });
     if (answer && !asked.includes(answer.id)) setAsked([...asked, answer.id]);
+  };
+  // The question you press leaves the list, and on a phone the answer is above it: go to the answer.
+  const pick = (item: Answer) => {
+    say(item.q, item);
+    const title = heading.current;
+    title?.focus({ preventScroll: true });
+    if (title && title.getBoundingClientRect().top < 0) title.scrollIntoView({ block: "start" });
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -49,7 +58,7 @@ export function Ask() {
         <div className="relative pb-16 wide:pb-24">
           <div className="ask-bubble p-6 sm:p-9">
             <div aria-live="polite" className="wide:min-h-[19.5rem]">
-              <h3 className="font-bold text-[#a8321c]">{question}</h3>
+              <h3 ref={heading} tabIndex={-1} className="scroll-mt-28 rounded font-bold text-[#a8321c]">{question}</h3>
               {answer && answer.q !== question && <p className="mt-1 text-[0.9375rem] text-ink/75">Closest one I’ve answered: {answer.q}</p>}
               <p key={now.turn} className="mt-3 text-[clamp(1.125rem,1.5vw,1.375rem)] leading-relaxed">
                 {said.split(" ").map((word, i) => <span key={i} className="ask-word" style={{ "--i": i } as CSSProperties}>{word} </span>)}
@@ -58,7 +67,7 @@ export function Ask() {
                 {answer?.proof && (
                   <p className="flex items-baseline gap-3"><span className="display text-[2.25rem] leading-none whitespace-nowrap">{answer.proof.value}</span> <span className="max-w-[15rem] text-[0.9375rem] leading-snug">{answer.proof.label}</span></p>
                 )}
-                {link && <a href={link.href} className="link inline-flex min-h-11 items-center gap-2 font-semibold">{link.text} <ArrowRight className="size-4" aria-hidden /></a>}
+                {link && <Link href={link.href} className="link inline-flex min-h-11 items-center gap-2 font-semibold">{link.text} <ArrowRight className="size-4" aria-hidden /></Link>}
               </div>
             </div>
             <form onSubmit={submit} className="mt-6 flex items-center gap-2 rounded-full border-2 border-ink p-1.5 pl-5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-[#a8321c]">
@@ -71,7 +80,7 @@ export function Ask() {
           <ul aria-label="Questions to pick from" className="mt-6 flex flex-wrap gap-2.5 min-[77rem]:min-h-[10rem] min-[77rem]:content-start">
             {chips.map((item) => (
               <li key={item.id} className="wide:max-[77rem]:nth-[n+5]:hidden">
-                <button type="button" onClick={() => say(item.q, item)} className="min-h-11 cursor-pointer rounded-full border-2 border-ink/70 px-4 py-1.5 text-left font-medium hover:border-ink hover:bg-ink hover:text-white">{item.q}</button>
+                <button type="button" onClick={() => pick(item)} className="min-h-11 cursor-pointer rounded-full border-2 border-ink/70 px-4 py-1.5 text-left font-medium hover:border-ink hover:bg-ink hover:text-white">{item.q}</button>
               </li>
             ))}
           </ul>

@@ -90,5 +90,5 @@ export function Bridge() {
 }
 
 export function StallFilm({ item, className }: { item: Case; className?: string }) {
-  return <Film src={item.video!} label="Two people setting up and pricing products at the stall" className={className} />;
+  return <Film src={item.video!} poster="/photo/stall-film.webp" label="Two people setting up and pricing products at the stall" className={className} />;
 }

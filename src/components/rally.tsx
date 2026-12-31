@@ -206,12 +206,12 @@ export function Rally() {
                 <div><dt>Rally</dt><dd className="display text-[2.75rem] leading-none tabular-nums">{hits}</dd></div>
                 <div><dt>Your best</dt><dd className="display text-[2.75rem] leading-none tabular-nums">{best}</dd></div>
               </dl>
-              <p className="mt-4 text-[0.9375rem] text-white/85">{mine ? "You have the racket." : "Playing by itself until you step in."}</p>
+              <p className="mt-4 text-[0.9375rem] text-white/85">{mine ? "You have the racket." : still ? "Waiting for you to step in." : "Playing by itself until you step in."}</p>
             </div>
           </div>
         </div>
         <canvas ref={canvas} tabIndex={0} role="img" aria-label="A badminton rally you can play with the pointer or arrow keys"
-          onPointerMove={move} onPointerDown={move} onKeyDown={(event) => key(event, true)} onKeyUp={(event) => key(event, false)}
+          onPointerMove={move} onPointerDown={move} onKeyDown={(event) => key(event, true)} onKeyUp={(event) => key(event, false)} onBlur={() => { game.current.nudge = 0; }}
           className="h-[27rem] w-full cursor-none touch-pan-y rounded-[1.4rem] bg-[#0f7a55] wide:h-[31rem]" />
       </div>
     </section>

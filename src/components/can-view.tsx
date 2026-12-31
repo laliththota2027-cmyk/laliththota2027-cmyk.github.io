@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import type { Group } from "three";
 import { roleById, type LensId } from "@/content/profile";
-import { createCan, loadCanFonts } from "@/lib/can";
+import { createCan, createDrops, loadCanFonts } from "@/lib/can";
 import { StudioLight } from "./studio-light";
 
 function Can({ id, still }: { id: LensId; still: boolean }) {
@@ -19,9 +19,10 @@ function Can({ id, still }: { id: LensId; still: boolean }) {
     if (!group) return;
     let gone = false;
     let made: ReturnType<typeof createCan> | null = null;
+    const wet = createDrops();
     void loadCanFonts().then(() => {
       if (gone) return;
-      made = createCan(roleById(id));
+      made = createCan(roleById(id), wet);
       group.add(made.can);
       invalidate();
     });
@@ -55,6 +56,7 @@ function Can({ id, still }: { id: LensId; still: boolean }) {
     canvas.addEventListener("pointercancel", up);
     return () => {
       gone = true;
+      wet.dispose();
       if (made) {
         group.remove(made.can);
         made.dispose();

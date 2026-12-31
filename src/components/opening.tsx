@@ -4,27 +4,16 @@ import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { Component, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { person, roleById, roles, type LensId } from "@/content/profile";
 import { showRole, useReducedMotionPreference, useRole } from "@/lib/view-store";
+import { Fallback } from "./fallback";
 import { Fizz } from "./fizz";
 import { RoleLink } from "./pour";
-import { SiteNav } from "./site-nav";
 import { Story } from "./story";
 import { ease } from "@/lib/ease";
 
 const Wall = dynamic(() => import("./wall"), { ssr: false });
-
-// No WebGL means the still wall and flat cans stay, and every link still works.
-class Fallback extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
 
 const layer = (depth: number) => ({ "--depth": depth }) as CSSProperties;
 
@@ -34,7 +23,7 @@ function Cans() {
     showRole(id, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
   };
   return (
-    <nav aria-label="My profile for each role" className="cans pointer-events-none z-20">
+    <nav id="roles" aria-label="My profile for each role" className="cans pointer-events-none z-20">
       <p className="mb-6 text-[1rem] font-medium max-wide:text-center">Hiring for one of these? Open a can.</p>
       <ul className="flex justify-center gap-[clamp(0.6rem,0.9vw,1rem)] wide:justify-start">
         {roles.map((role) => (
@@ -96,15 +85,27 @@ function Panel() {
 export function Opening() {
   const still = useReducedMotionPreference();
   const active = useRole();
-  const stage = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
+  const [awake, setAwake] = useState(false);
   const [ready, setReady] = useState(false);
 
+  // The words, the photo and the links come first. The 3D wall starts once the browser has a moment.
+  useEffect(() => {
+    if (!("requestIdleCallback" in window)) {
+      const timer = setTimeout(() => setAwake(true), 200);
+      return () => clearTimeout(timer);
+    }
+    const idle = requestIdleCallback(() => setAwake(true), { timeout: 1500 });
+    return () => cancelIdleCallback(idle);
+  }, []);
+
+  // Set on the hero alone, and only while it's on screen, so moving the mouse never restyles the rest of the page.
   useEffect(() => {
     const point = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      stage.current?.style.setProperty("--mx", ((event.clientX / window.innerWidth) * 2 - 1).toFixed(3));
-      stage.current?.style.setProperty("--my", ((event.clientY / window.innerHeight) * 2 - 1).toFixed(3));
+      const section = hero.current;
+      if (!section || event.pointerType !== "mouse" || window.scrollY > window.innerHeight) return;
+      section.style.setProperty("--mx", ((event.clientX / window.innerWidth) * 2 - 1).toFixed(3));
+      section.style.setProperty("--my", ((event.clientY / window.innerHeight) * 2 - 1).toFixed(3));
     };
     window.addEventListener("pointermove", point, { passive: true });
     return () => {
@@ -115,16 +116,15 @@ export function Opening() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div ref={stage} className="stage relative" data-solid={ready} style={{ "--lens": (active ? roleById(active) : roles[0]).color } as CSSProperties}>
+      <div className="stage relative" data-solid={ready} style={{ "--lens": (active ? roleById(active) : roles[0]).color } as CSSProperties}>
         <div className="absolute inset-0">
           <div className="sticky top-0 h-svh overflow-hidden">
             <div className="mosaic" aria-hidden />
-            <Fallback><Wall hero={hero} still={still} onReady={() => setReady(true)} /></Fallback>
+            <Fallback>{awake && <Wall hero={hero} still={still} onReady={() => setReady(true)} />}</Fallback>
           </div>
         </div>
 
         <section ref={hero} aria-label="Lalith Thota" className="hero pointer-events-none relative z-10 min-h-svh text-white">
-          <div className="pointer-events-auto"><SiteNav home /></div>
           <div className="top-shade" aria-hidden />
           <div className="side-shade" aria-hidden />
           <Fizz count={46} />

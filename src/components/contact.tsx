@@ -1,18 +1,45 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check, Copy } from "lucide-react";
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { person, roleById, roles, type LensId } from "@/content/profile";
 import { Fizz } from "./fizz";
+import { OutsideLink } from "./outside-link";
 import { RoleLink } from "./pour";
+
+const SHORTEST = 10;
+// Email apps start cutting links off a little above this.
+const LONGEST = 1500;
 
 export function Contact({ initial = "founder" }: { initial?: LensId }) {
   const [id, setId] = useState<LensId>(initial);
   const [text, setText] = useState("");
+  const [state, setState] = useState<"writing" | "short" | "sent">("writing");
+  const [copied, setCopied] = useState<"no" | "yes" | "failed">("no");
+  const message = useRef<HTMLTextAreaElement>(null);
   const role = roleById(id);
   const others = roles.filter((item) => item.id !== id);
-  const send = `mailto:${person.email}?subject=${encodeURIComponent(`${role.short} role: let's talk`)}&body=${encodeURIComponent(text)}`;
+
+  const write = (next: string) => {
+    setText(next);
+    // Clear the error as soon as it's fixed, but never nag while someone is still typing.
+    if (state === "sent" || next.trim().length >= SHORTEST) setState("writing");
+    setCopied("no");
+  };
+  // There's no server behind this page, so the visitor's own email app does the sending.
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (text.trim().length < SHORTEST) {
+      setState("short");
+      message.current?.focus();
+      return;
+    }
+    setState("sent");
+    window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(`${role.short} role: let's talk`)}&body=${encodeURIComponent(text.trim())}`;
+  };
+  const copy = () =>
+    navigator.clipboard.writeText(text.trim()).then(() => setCopied("yes"), () => setCopied("failed"));
 
   return (
     <section id="contact" aria-label="Contact" className="pool relative overflow-hidden px-gutter py-24 text-white wide:py-32" style={{ "--tone": role.color, "--shade": role.deep } as CSSProperties}>
@@ -24,7 +51,7 @@ export function Contact({ initial = "founder" }: { initial?: LensId }) {
           <div className="mt-8 flex flex-wrap gap-x-7 gap-y-2 text-[1.0625rem] font-medium">
             <a className="link inline-flex min-h-11 items-center" href={`mailto:${person.email}`}>{person.email}</a>
             <a className="link inline-flex min-h-11 items-center" href={person.phoneLink}>{person.phone}</a>
-            <a className="link inline-flex min-h-11 items-center" href={person.linkedin}>LinkedIn</a>
+            <OutsideLink className="link inline-flex min-h-11 items-center" href={person.linkedin}>LinkedIn</OutsideLink>
             <Link className="link inline-flex min-h-11 items-center" href="/resume">Résumé</Link>
           </div>
           <div className="mt-10 flex flex-wrap gap-3">
@@ -35,7 +62,7 @@ export function Contact({ initial = "founder" }: { initial?: LensId }) {
             ))}
           </div>
         </div>
-        <div className="rounded-[1.4rem] bg-white p-6 text-ink sm:p-9">
+        <form onSubmit={submit} noValidate aria-label="Write to me" className="rounded-[1.4rem] bg-white p-6 text-ink sm:p-9">
           <p className="text-[1.0625rem] font-bold">I&apos;m hiring for</p>
           <div role="group" aria-label="Role" className="mt-3 flex flex-wrap gap-2">
             {roles.map((item) => (
@@ -47,12 +74,26 @@ export function Contact({ initial = "founder" }: { initial?: LensId }) {
             ))}
           </div>
           <label className="mt-7 block font-bold" htmlFor="message">The problem you&apos;d hand me</label>
-          <textarea id="message" rows={5} value={text} onChange={(event) => setText(event.target.value)} placeholder="Everyone owns a piece of it, so nobody owns it."
-            className="mt-2 w-full resize-none rounded-xl border-2 border-ink/25 p-4 text-[1.0625rem] leading-relaxed placeholder:text-ink/60" />
-          <a href={send} className="mt-5 inline-flex min-h-12 items-center gap-2.5 rounded-full px-6 font-bold text-white" style={{ background: role.color }}>
-            Write it in your email <ArrowRight className="size-5" aria-hidden />
-          </a>
-        </div>
+          <textarea ref={message} id="message" rows={5} required maxLength={LONGEST} value={text} onChange={(event) => write(event.target.value)}
+            aria-invalid={state === "short"} aria-describedby="message-note" placeholder="Everyone owns a piece of it, so nobody owns it."
+            className="mt-2 w-full resize-none rounded-xl border-2 border-ink/55 p-4 text-[1.0625rem] leading-relaxed placeholder:text-ink/65 aria-invalid:border-[#c22a12]" />
+          <p id="message-note" role="status" className={`mt-1 min-h-[1.5rem] text-[0.9375rem] ${state === "short" ? "font-semibold text-[#a8321c]" : "text-ink/75"}`}>
+            {state === "short" ? "Write a line or two first, so I know what you need."
+              : state === "sent" ? `Your email app should now be open with this message. If it isn’t, copy it and write to ${person.email}.`
+              : text.length > LONGEST - 200 ? `${LONGEST - text.length} characters left` : ""}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="submit" className="inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full px-6 font-bold text-white" style={{ background: role.color }}>
+              Write it in your email <ArrowRight className="size-5" aria-hidden />
+            </button>
+            {state === "sent" && (
+              <button type="button" onClick={copy} className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border-2 border-ink/55 px-5 font-bold">
+                {copied === "yes" ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+                <span aria-live="polite">{copied === "yes" ? "Copied" : copied === "failed" ? "Couldn’t copy, select it above" : "Copy message"}</span>
+              </button>
+            )}
+          </div>
+        </form>
       </div>
     </section>
   );

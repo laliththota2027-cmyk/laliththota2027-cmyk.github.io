@@ -17,8 +17,16 @@ export function Monster({ mood, size = 1, className }: { mood: Mood; size?: numb
       svg.style.setProperty("--ex", `${((dx / far) * 6).toFixed(1)}px`);
       svg.style.setProperty("--ey", `${((dy / far) * 6).toFixed(1)}px`);
     };
-    window.addEventListener("pointermove", look, { passive: true });
-    return () => window.removeEventListener("pointermove", look);
+    // Only watches the pointer while he's on screen.
+    const watcher = new IntersectionObserver(([entry]) => {
+      window.removeEventListener("pointermove", look);
+      if (entry.isIntersecting) window.addEventListener("pointermove", look, { passive: true });
+    });
+    watcher.observe(svg);
+    return () => {
+      watcher.disconnect();
+      window.removeEventListener("pointermove", look);
+    };
   }, []);
   const asleep = mood === "napping" || mood === "fainted";
   const ink = "#231942";

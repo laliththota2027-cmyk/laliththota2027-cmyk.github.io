@@ -15,6 +15,12 @@ const PourContext = createContext<(spill: Spill) => void>(() => {});
 export function PourProvider({ children }: { children: ReactNode }) {
   const [spill, setSpill] = useState<Spill | null>(null);
   const path = usePathname();
+  // Once the page has changed the flood has done its job. Without this, pressing Back brought it down again.
+  const [seen, setSeen] = useState(path);
+  if (path !== seen) {
+    setSeen(path);
+    setSpill(null);
+  }
   const router = useRouter();
 
   useEffect(() => {
@@ -28,13 +34,11 @@ export function PourProvider({ children }: { children: ReactNode }) {
     };
   }, [spill, router]);
 
-  // Hosted addresses end in a slash, links in the code don't.
-  const flooding = spill && spill.href !== path.replace(/(.)\/$/, "$1");
   return (
     <PourContext value={setSpill}>
       {children}
       <AnimatePresence>
-        {flooding && (
+        {spill && (
           <motion.div key={spill.href} aria-hidden className="fixed inset-0 z-[60]" style={{ background: spill.color }}
             initial={{ clipPath: `circle(0% at ${spill.x}px ${spill.y}px)` }}
             animate={{ clipPath: `circle(150% at ${spill.x}px ${spill.y}px)` }}

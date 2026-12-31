@@ -43,7 +43,7 @@ export function Reweigh() {
               {list.map((item, i) => (
                 <motion.li key={item.name} layout transition={{ duration: 0.45, ease }}
                   className={`relative overflow-hidden rounded-xl ${i === 0 ? "bg-[#2b1a00]/25" : "bg-[#2b1a00]/10"}`}>
-                  <span className="absolute inset-y-0 left-0 bg-white/55 transition-[width] duration-500" style={{ width: `${item.score}%` }} aria-hidden />
+                  <span className="absolute inset-0 origin-left bg-white/55 transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `scaleX(${item.score / 100})` }} aria-hidden />
                   <span className="relative flex items-center justify-between px-4 py-3 text-[1.0625rem] font-bold">
                     <span>{i + 1}. {item.name}</span><span className="tabular-nums">{item.score}</span>
                   </span>

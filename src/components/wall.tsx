@@ -7,7 +7,7 @@ import {
   TextureLoader, Vector2, type Group, type Mesh, type ShaderMaterial, type Texture,
 } from "three";
 import { roles, type LensId } from "@/content/profile";
-import { createCan, loadCanFonts } from "@/lib/can";
+import { createCan, createDrops, loadCanFonts } from "@/lib/can";
 import { getRole, subscribe, takeWaveOrigin } from "@/lib/view-store";
 import { StudioLight } from "./studio-light";
 import { createWallMaterial, lensRgb } from "./wall-material";
@@ -73,6 +73,8 @@ function Scene({ hero, still, onReady }: WallProps) {
     clock: 0,
     mural: null as Texture | null,
     ready: false,
+    /** All three cans are on the shelf. */
+    stocked: false,
     cans: [] as Shelf[],
     // Measured on resize so scrolling never forces layout.
     heroEnd: Infinity,
@@ -119,15 +121,20 @@ function Scene({ hero, still, onReady }: WallProps) {
       });
       wake();
     };
-    void loadCanFonts().then(() => {
-      if (gone) return;
-      roles.forEach((role, i) => {
-        const item = createCan(role);
+    const wet = createDrops();
+    void loadCanFonts().then(async () => {
+      for (const [i, role] of roles.entries()) {
+        // One can at a time, with a breath between, so a slow phone can still scroll and take taps.
+        await new Promise((next) => setTimeout(next, 60));
+        if (gone) return;
+        const item = createCan(role, wet, window.innerWidth < 900 ? 0.5 : 1);
         made.push(item);
         group.add(item.can);
         state.cans.push({ id: role.id, can: item.can, x: 0, y: 0, height: 0, spin: still ? 0 : -5 - i, speed: 0, lift: 0 });
-      });
-      measure();
+        measure();
+      }
+      state.stocked = true;
+      wake();
     });
     const observer = new ResizeObserver(measure);
     observer.observe(section);
@@ -162,6 +169,8 @@ function Scene({ hero, still, onReady }: WallProps) {
         item.dispose();
       });
       state.cans = [];
+      state.stocked = false;
+      wet.dispose();
       window.removeEventListener("resize", measure);
       window.removeEventListener("pointerdown", move);
       window.removeEventListener("pointermove", move);
@@ -262,7 +271,8 @@ function Scene({ hero, still, onReady }: WallProps) {
       );
     });
 
-    if (!state.ready) {
+    // The flat cans underneath stay until every 3D one is there to replace them.
+    if (!state.ready && state.stocked) {
       state.ready = true;
       onReady();
     }

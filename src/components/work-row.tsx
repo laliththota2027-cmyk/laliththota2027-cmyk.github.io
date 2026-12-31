@@ -4,10 +4,9 @@ import { ArrowRight } from "lucide-react";
 import { motion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from "react";
 import { rank, presets } from "@/content/automation";
 import { roleById } from "@/content/profile";
-import { useReducedMotionPreference } from "@/lib/view-store";
 import { StallFilm } from "./case-visuals";
 import { cases } from "@/content/work";
 import { Monster } from "./monster";
@@ -68,11 +67,15 @@ const cards: Card[] = [
   { href: "/people-and-culture#try", title: "HRX, HR automation tool", where: "Personal AI project", text: "Ranks which HR process to automate first.", metric: "8", metricLabel: "factors, ranked your way", color: "#ffc53d", ink: "#2b1a00", art: <Ranking /> },
 ];
 
+// Same condition as .work-scroll in the styles.
+const PINNED = "(min-width: 56.25rem) and (min-height: 36rem) and (prefers-reduced-motion: no-preference)";
+// How long the row is, in rem, so the page has its full height from the start and links to lower sections land right.
+const LENGTH = cards.reduce((sum, card) => sum + (card.wide ? 44 : 25), (cards.length - 1) * 1.25);
+
 export function WorkRow() {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLUListElement>(null);
   const [travel, setTravel] = useState(0);
-  const still = useReducedMotionPreference();
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
   const x = useTransform(scrollYProgress, [0, 1], [0, -travel]);
   const pinned = travel > 0;
@@ -81,7 +84,7 @@ export function WorkRow() {
   useEffect(() => {
     const list = track.current;
     if (!list) return;
-    const measure = () => setTravel(!still && window.innerWidth >= 900 ? Math.max(list.scrollWidth - window.innerWidth, 0) : 0);
+    const measure = () => setTravel(window.matchMedia(PINNED).matches ? Math.max(list.scrollWidth - window.innerWidth, 0) : 0);
     const observer = new ResizeObserver(measure);
     observer.observe(list);
     window.addEventListener("resize", measure);
@@ -89,7 +92,7 @@ export function WorkRow() {
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [still]);
+  }, []);
 
   // Keep a card reached by keyboard on screen.
   const reveal = (event: FocusEvent<HTMLElement>) => {
@@ -100,13 +103,13 @@ export function WorkRow() {
   };
 
   return (
-    <section id="work" ref={section} aria-label="Work" className="cola relative" style={{ height: pinned ? `calc(100svh + ${travel}px)` : undefined }}>
-      <div className={pinned ? "sticky top-0 flex h-svh flex-col justify-center overflow-hidden" : "py-20"}>
+    <section id="work" ref={section} aria-label="Work" className="cola work-scroll relative" style={{ "--row": `${LENGTH}rem` } as CSSProperties}>
+      <div className="work-pin">
         <div className="flex items-end justify-between gap-8 px-gutter">
           <h2 className="display heading">Five things I took from messy to <em>working</em></h2>
         </div>
         <motion.ul ref={track} style={{ x: pinned ? x : 0 }} onFocus={reveal}
-          className={`mt-10 flex w-full gap-5 px-gutter ${pinned ? "!w-max" : "snap-x snap-mandatory overflow-x-auto pb-4"}`}>
+          className="work-row mt-10 flex gap-5 px-gutter">
           {cards.map((card) => (
             <li key={card.title} className={`shrink-0 snap-center ${card.wide ? "w-[min(86vw,44rem)]" : "w-[min(86vw,25rem)]"}`}>
               <Link href={card.href} draggable={false} className="work-card group flex h-[min(33rem,64svh)] min-h-[27rem] flex-col overflow-hidden rounded-[1.4rem]"

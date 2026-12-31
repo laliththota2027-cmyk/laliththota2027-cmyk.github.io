@@ -68,12 +68,13 @@ export function Fizz({ count = 60, rush = 1, className = "" }: { count?: number;
     resizer.observe(canvas);
     const watcher = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", move);
       if (!entry.isIntersecting) return;
+      window.addEventListener("pointermove", move, { passive: true });
       last = performance.now();
       frame = requestAnimationFrame(draw);
     });
     watcher.observe(canvas);
-    window.addEventListener("pointermove", move, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       resizer.disconnect();
