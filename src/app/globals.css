@@ -1,0 +1,736 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-sans-face), "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-serif-face), Georgia, serif;
+  --color-ink: #0b0e1a;
+  --breakpoint-wide: 56.25rem;
+  --spacing-gutter: clamp(1.25rem, 4.5vw, 4.5rem);
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-ink);
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-ink);
+  color: #fff;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+p {
+  text-wrap: pretty;
+}
+
+h1 {
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.link {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+
+/* One formal serif for headings, with its own bold and italic; one plain sans for everything else. */
+.display {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-optical-sizing: auto;
+  letter-spacing: -0.018em;
+}
+.display em,
+.italic-serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+}
+.heading {
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  line-height: 1.12;
+}
+
+.stage {
+  --deep: color-mix(in oklab, var(--lens) 30%, #04060f);
+}
+
+/* The still version of the wall: what shows before, or instead of, the 3D one. */
+.mosaic {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(color-mix(in srgb, var(--deep) 42%, transparent), var(--deep)), url("/photo/mural.webp") 45% 50% / cover;
+  transition: opacity 0.5s;
+}
+.stage[data-solid="true"] :is(.mosaic, .can-flat) {
+  opacity: 0;
+}
+.stage[data-solid="false"] #story {
+  background: #eaf0f6;
+}
+
+/* Depth: each layer slides a little with the pointer, in proportion to how close it sits. */
+.layer {
+  translate: calc(var(--mx, 0) * var(--depth) * 1px) calc(var(--my, 0) * var(--depth) * 0.5px);
+  transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero {
+  padding: 55svh var(--spacing-gutter) 2.5rem;
+}
+.name {
+  position: absolute;
+  inset-inline: 0;
+  top: 4.6rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.28em;
+  font-size: 12.4vw;
+  line-height: 1;
+}
+.portrait {
+  position: absolute;
+  top: 16svh;
+  height: 38svh;
+  left: 50%;
+  margin-left: calc(38svh * -0.379);
+  mask-image: linear-gradient(#000 78%, transparent 99%);
+}
+.portrait-tint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 55%, color-mix(in srgb, var(--deep) 80%, transparent) 100%);
+  mask: url("/photo/lalith.webp") 0 0 / 100% 100%;
+}
+.panel {
+  margin-top: 2rem;
+}
+.can-slot {
+  position: relative;
+  display: block;
+  height: min(27svh, 62vw);
+  aspect-ratio: 0.42;
+  margin-inline: auto;
+}
+.can-flat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.3), transparent 30% 70%, rgb(0 0 0 / 0.35)), linear-gradient(var(--tone), var(--shade));
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+
+.top-shade {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7rem;
+  background: linear-gradient(color-mix(in srgb, var(--deep) 80%, transparent), transparent);
+}
+
+@media (width >= 56.25rem) {
+  .hero {
+    padding: 0;
+  }
+  .name {
+    /* First name and surname either side of the portrait. */
+    top: 17svh;
+    gap: max(30svh, 17vw);
+    padding-left: 4.4vw;
+    font-size: min(9.4vw, 19svh);
+  }
+  .portrait {
+    top: auto;
+    bottom: 0;
+    --tall: min(80svh, 49vw);
+    height: var(--tall);
+    margin-left: calc(var(--tall) * -0.379 + 2.2vw);
+    mask-image: linear-gradient(#000 86%, transparent 99%);
+  }
+  .cans {
+    position: absolute;
+    left: var(--spacing-gutter);
+    bottom: 1.75rem;
+  }
+  .can-slot {
+    height: min(36svh, 20vw);
+  }
+  .panel {
+    position: absolute;
+    right: var(--spacing-gutter);
+    bottom: 3rem;
+    width: min(25vw, 25rem);
+    margin: 0;
+  }
+  /* Quiet the wall behind the words on the right, and leave the rest of it alone. */
+  .side-shade {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 34% 52% at 86% 72%, color-mix(in srgb, var(--deep) 90%, transparent) 40%, transparent);
+  }
+}
+
+/* Small laptops: narrower captions keep the third can clear of the portrait. */
+@media (min-width: 56.25rem) and (max-width: 77rem) {
+  .can-name {
+    max-width: min(5.7rem, 8.4vw);
+    font-size: 0.8125rem;
+  }
+  .can-covers {
+    display: none;
+  }
+}
+
+/* Prints: photographs handled as objects. */
+.print-photo {
+  background: #fff;
+  color: var(--color-ink);
+  border: 0.7rem solid #fff;
+  box-shadow: 0 1.4rem 2.6rem -1.2rem rgb(11 14 26 / 0.5);
+}
+
+/* Cola: the row of work. */
+.cola {
+  background: radial-gradient(ellipse 80% 70% at 75% 0%, #55200f, transparent), #1c0b07;
+}
+.work-card {
+  transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-card:hover {
+  translate: 0 -0.5rem;
+}
+.field-gone {
+  background: #8fa0ff;
+  transition: opacity 0.35s, translate 0.35s;
+}
+.group:is(:hover, :focus-visible) .field-gone {
+  opacity: 0;
+  translate: 0 0.5rem;
+}
+@media (hover: none) {
+  .field-gone {
+    opacity: 0.2;
+  }
+}
+
+/* Gobble keeps its own world. */
+.gobble {
+  background: #efe8ff;
+  color: #231942;
+}
+.gobble-tag,
+.gobble-button,
+.gobble-card {
+  border: 3px solid #231942;
+  box-shadow: 4px 4px 0 #231942;
+}
+.gobble-tag {
+  border-radius: 99rem;
+  background: #fff;
+}
+.gobble-button {
+  border-radius: 99rem;
+  transition: translate 0.15s, box-shadow 0.15s;
+}
+.gobble-button:active {
+  translate: 3px 3px;
+  box-shadow: 1px 1px 0 #231942;
+}
+.gobble-card {
+  border-radius: 1.4rem;
+  background: #fff;
+}
+.gobble-mark {
+  display: inline-block;
+  padding: 0.02em 0.16em 0.06em;
+  border: 3px solid #231942;
+  border-radius: 0.8rem;
+  background: #f9c74f;
+  rotate: -1.5deg;
+}
+.monster-eye {
+  translate: var(--ex, 0) var(--ey, 0);
+}
+.monster-mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+[data-mood="munching"] .monster-mouth,
+[data-mood="uneasy"] .monster-mouth {
+  animation: chew 0.5s ease-in-out infinite alternate;
+}
+[data-mood="sweating"] .monster {
+  animation: shiver 0.14s linear infinite alternate;
+}
+[data-mood="fainted"] .monster {
+  rotate: 8deg;
+}
+[data-mood="party"] .monster {
+  animation: hop 0.45s ease-out infinite alternate;
+}
+@keyframes chew {
+  to { transform: scaleY(0.35); }
+}
+@keyframes shiver {
+  to { translate: 2px 0; }
+}
+@keyframes hop {
+  to { translate: 0 -12px; }
+}
+.confetti i {
+  --turn: calc(var(--i) * 137.5deg);
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 0.6rem;
+  height: 0.9rem;
+  border-radius: 2px;
+  background: hsl(var(--turn) 80% 60%);
+  animation: burst 1.3s cubic-bezier(0.15, 0.8, 0.4, 1) both;
+}
+@keyframes burst {
+  from { transform: rotate(var(--turn)) translateY(0); opacity: 1; }
+  to { transform: rotate(var(--turn)) translateY(calc(7rem + mod(var(--i), 5) * 1.6rem)) rotate(300deg); opacity: 0; }
+}
+
+/* The record. */
+.paper {
+  background: #eaf0f6;
+  color: var(--color-ink);
+}
+.cap {
+  display: grid;
+  place-items: center;
+  width: clamp(8.2rem, 12vw, 10.5rem);
+  aspect-ratio: 1;
+  color: #fff;
+  /* Twenty-one crimps, like a real crown cap. */
+  border-radius: 50%;
+  mask: radial-gradient(closest-side, #000 91%, transparent 91.5%), repeating-conic-gradient(#000 0 9deg, transparent 13deg 17.143deg);
+  transition: rotate 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.cap-face {
+  display: grid;
+  align-content: center;
+  width: 80%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.55), inset 0 0.8rem 1.2rem rgb(255 255 255 / 0.22), inset 0 -0.8rem 1.2rem rgb(0 0 0 / 0.25);
+}
+li:hover > .cap {
+  rotate: 18deg !important;
+}
+
+/* A pool of the role's own flavour. */
+.pool {
+  background: radial-gradient(ellipse 70% 60% at 25% 10%, color-mix(in oklab, var(--tone) 84%, #fff), transparent), linear-gradient(var(--tone), var(--shade));
+}
+
+/* The label on the back of the can. */
+.inside li {
+  transition: background-color 0.2s, color 0.2s, padding 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.inside li:hover {
+  background: var(--tone);
+  color: #fff;
+  padding-inline: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .layer {
+    translate: none;
+  }
+  .monster,
+  .monster-mouth,
+  .confetti i {
+    animation: none !important;
+  }
+  .confetti {
+    display: none;
+  }
+}
+
+/* The two résumés, side by side. */
+.choose {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+}
+.choice {
+  position: relative;
+  overflow: hidden;
+  height: 36rem;
+  padding: 6rem var(--spacing-gutter) 0;
+  background: linear-gradient(var(--tone), var(--shade));
+}
+.choice + .choice {
+  padding-top: 3.5rem;
+}
+.choice-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-top: 1.5rem;
+  padding-inline: 1.25rem;
+  border-radius: 99rem;
+  background: #fff;
+  color: var(--tone);
+  font-weight: 600;
+}
+/* The whole half is the link. */
+.choice-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.choice-sheet {
+  width: 793px;
+  margin-top: 2rem;
+  transform-origin: 0 0;
+  scale: 0.42;
+  transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1), rotate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.choice-sheet .cv {
+  box-shadow: 0 0 5rem rgb(0 0 0 / 0.35);
+}
+@media (width >= 56.25rem) {
+  .choose {
+    grid-template-columns: 1fr 1fr;
+  }
+  .choice,
+  .choice + .choice {
+    height: 100svh;
+    min-height: 44rem;
+    padding-top: 15svh;
+  }
+  .choice-words {
+    min-height: 17.5rem;
+  }
+  .choice-sheet {
+    margin-top: 1.5rem;
+    scale: 0.68;
+    rotate: -2deg;
+  }
+  .choice:is(:hover, :focus-within) .choice-sheet {
+    translate: 0 -1.5rem;
+    rotate: 0deg;
+  }
+}
+
+/* Lalith's résumé, in the layout he sends out. Sizes are fixed on purpose: this prints to one A4 page. */
+.cv-page {
+  min-height: 100svh;
+  padding: 0 1rem 3rem;
+  background: #dfe4ea;
+  color: var(--color-ink);
+}
+.cv-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 793px;
+  margin-inline: auto;
+  padding-block: 0.9rem;
+}
+.cv {
+  width: 793px;
+  height: 1122px;
+  margin-inline: auto;
+  padding: 13px 16px 0;
+  background: #fff;
+  color: #000;
+  font: 12.1px/13px var(--font-resume), Calibri, sans-serif;
+}
+.cv :is(p, h1, h2) {
+  text-wrap: wrap;
+}
+.cv h1,
+.cv h2,
+.cv b {
+  font-weight: 700;
+}
+.cv-head {
+  text-align: center;
+}
+.cv a {
+  color: #0645ad;
+  text-decoration: underline;
+}
+.cv-section {
+  display: grid;
+  grid-template-columns: 89px 1fr;
+  margin-top: 13px;
+}
+.cv h2 span {
+  display: table;
+  background: #ff0;
+}
+.cv-row {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+}
+.cv-when {
+  white-space: nowrap;
+}
+.cv-sub {
+  text-decoration: underline;
+  font-style: italic;
+}
+.cv-gap {
+  height: 13px;
+}
+/* On a phone the same page reflows so it can be read without zooming. The PDF never changes. */
+@media screen and (width < 52rem) {
+  .cv-page .cv {
+    width: auto;
+    height: auto;
+    padding: 1.25rem 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .cv-page .cv-section {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+    margin-top: 1.4rem;
+  }
+  .cv-page .cv h2 span {
+    display: inline;
+  }
+  .cv-page .cv h2 span + span {
+    padding-left: 0.3em;
+  }
+  .cv-page .cv-row {
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  html,
+  body,
+  .cv-page {
+    min-height: 0;
+    padding: 0;
+    background: #fff !important;
+  }
+  .cv-bar {
+    display: none;
+  }
+}
+
+.points li {
+  position: relative;
+  padding: 0.2rem 0 0.2rem 1.1rem;
+  line-height: 1.5;
+}
+.points li::before {
+  content: "";
+  position: absolute;
+  left: 0.1rem;
+  top: 0.78rem;
+  width: 0.34rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #cf3118;
+}
+.project-tab {
+  min-height: 4.5rem;
+  padding: 0.7rem 1.4rem;
+  border-radius: 1rem 1rem 0 0;
+  background: rgb(255 255 255 / 0.12);
+  text-align: left;
+  cursor: pointer;
+}
+.project-tab:hover:not([aria-pressed="true"]) {
+  background: rgb(255 255 255 / 0.22);
+}
+
+/* Beyond work: the ride. */
+.ride {
+  height: 420svh;
+  color: var(--color-ink);
+}
+.ride-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #59655c;
+}
+.ride-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(20 32 30 / 0.72), rgb(20 32 30 / 0.12) 46%);
+}
+.ride-title {
+  position: absolute;
+  inset-inline: 0;
+  top: 7svh;
+  padding-inline: var(--spacing-gutter);
+  text-align: center;
+  pointer-events: none;
+}
+.ride-print {
+  position: absolute;
+  width: 42vw;
+  border-width: 0.4rem;
+}
+.ride-print > :is(img, video) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.ride-one {
+  left: 5vw;
+  top: 30svh;
+  rotate: -4deg;
+}
+.ride-two {
+  right: 5vw;
+  top: 34svh;
+  rotate: 3deg;
+}
+.ride-three {
+  left: 5vw;
+  top: 61svh;
+  rotate: 2deg;
+}
+.ride-four {
+  right: 5vw;
+  top: 65svh;
+  rotate: -3deg;
+}
+@media (width >= 56.25rem) {
+  .ride-print {
+    width: min(20vw, 42svh);
+    border-width: 0.6rem;
+  }
+  .ride-print > :is(img, video) {
+    aspect-ratio: 0.82;
+  }
+  /* Four across: each column is a quarter of what the gutters leave. */
+  .ride-one { left: 7vw; top: 37svh; }
+  .ride-two { right: auto; left: 29vw; top: 30svh; }
+  .ride-three { left: 51vw; top: 38svh; }
+  .ride-four { right: auto; left: 73vw; top: 31svh; rotate: 4deg; }
+}
+.ride[data-still="true"] {
+  height: auto;
+}
+.ride[data-still="true"] .ride-stage {
+  position: relative;
+}
+.ride[data-still="true"] .ride-title {
+  display: none;
+}
+
+/* Beyond work: the desk. Two prints that trade places. */
+.desk-prints {
+  position: relative;
+  aspect-ratio: 1.16;
+}
+.desk-print {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 74%;
+  cursor: pointer;
+  translate: 34% 15%;
+  rotate: 5deg;
+  scale: 0.92;
+  filter: brightness(0.62);
+  transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1), rotate 0.6s cubic-bezier(0.22, 1, 0.36, 1), scale 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s;
+}
+.desk-print[data-front="true"] {
+  z-index: 1;
+  translate: 0 0;
+  rotate: -2deg;
+  scale: 1;
+  filter: none;
+  cursor: default;
+}
+.desk-print:not([data-front="true"]):hover {
+  translate: 37% 13%;
+  filter: brightness(0.85);
+}
+
+/* Ask me anything: Lalith, and what he says back. */
+.ask {
+  background: #ffd9b8;
+  color: var(--color-ink);
+}
+/* Chest up: the cut-out is only clean above the elbows. */
+.ask-face {
+  width: 17rem;
+  aspect-ratio: 694 / 508;
+  margin-inline: auto;
+  overflow: hidden;
+}
+.ask-bubble {
+  position: relative;
+  border-radius: 1.6rem;
+  background: #fff;
+}
+.ask-bubble::before {
+  content: "";
+  position: absolute;
+  left: 3.5rem;
+  top: -1.4rem;
+  border: 1.5rem solid transparent;
+  border-top: 0;
+  border-bottom-color: #fff;
+}
+.ask-word {
+  animation: said 0.3s calc(var(--i) * 28ms) ease-out both;
+}
+@keyframes said {
+  from { opacity: 0; }
+}
+@media (width >= 56.25rem) {
+  .ask-face {
+    width: 100%;
+    max-width: 32rem;
+    margin-inline: 0;
+  }
+  .ask-bubble::before {
+    left: -1.4rem;
+    top: auto;
+    bottom: 6.5rem;
+    border: 1.5rem solid transparent;
+    border-left: 0;
+    border-right-color: #fff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk-print {
+    transition: none;
+  }
+  .ask-word {
+    animation: none;
+  }
+}
